@@ -70,7 +70,7 @@ export default function SnteHoy({ nombre, onIr, prospectosSnte }) {
       <h2 style={{ fontSize: 13, color: 'var(--muted)', margin: '18px 0 8px', fontWeight: 700 }}>Mis 3 productos</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {PRODUCTOS.map(({ id, nombre: n, detalle, Icono }) => (
-          <button key={id} type="button" className="snte-card" onClick={() => onIr('productos')}
+          <button key={id} type="button" className="snte-card" onClick={() => onIr('productos', id)}
             style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'inherit' }}>
             <span style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--snte-soft)', color: 'var(--snte-dark)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
               <Icono size={20} />

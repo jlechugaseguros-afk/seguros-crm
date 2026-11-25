@@ -119,7 +119,8 @@ export default function SnteEspacio({
     return () => { vigente = false }
   }, [nombre])
 
-  const irA = (t) => { setTab(t); setVerMas(false); window.scrollTo?.(0, 0) }
+  const [productoInicial, setProductoInicial] = useState('vida')
+  const irA = (t, producto) => { setTab(t); setProductoInicial(producto || 'vida'); setVerMas(false); window.scrollTo?.(0, 0) }
   const masActivo = ['simulador', 'productos', 'material', 'admin'].includes(tab)
 
   return (
@@ -154,7 +155,7 @@ export default function SnteEspacio({
             {tab === 'prospectos' && prospectosView}
             {tab === 'clientes' && clientesView}
             {tab === 'simulador' && <SnteSimulador />}
-            {tab === 'productos' && <SnteProductos />}
+            {tab === 'productos' && <SnteProductos inicial={productoInicial} />}
             {tab === 'material' && materialView}
             {tab === 'admin' && puedeGestionar && <SnteAdmin soyAdmin={soyAdmin} />}
           </div>

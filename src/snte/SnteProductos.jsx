@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Heart, Stethoscope, Car, ChevronDown } from 'lucide-react'
+import { Heart, Stethoscope, Car, ChevronDown, AlertTriangle } from 'lucide-react'
 
 // Guía rápida de los 3 productos del Espacio SNTE. Los accesos son los mismos del Multicotizador del CRM.
 const PRODUCTOS = [
@@ -23,7 +23,7 @@ const PRODUCTOS = [
   },
 ]
 
-function Producto({ p, abierto, onAlternar }) {
+function Producto({ p, abierto, onAlternar, onCotizar }) {
   const Icono = p.Icono
   return (
     <div className="snte-card snte-acordeon" style={{ marginTop: 10 }}>
@@ -39,7 +39,7 @@ function Producto({ p, abierto, onAlternar }) {
           <div className="snte-label">Cotizar</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {p.aseguradoras.map((a) => a.url
-              ? <a key={a.n} className="snte-btn chico" href={a.url} target="_blank" rel="noopener noreferrer">{a.n}</a>
+              ? <button key={a.n} type="button" className="snte-btn chico" onClick={() => onCotizar(a)}>{a.n}</button>
               : <span key={a.n} className="snte-pill gris" style={{ padding: '7px 10px' }}>{a.n} · próximamente</span>)}
           </div>
           <div className="snte-label" style={{ marginTop: 14 }}>Documentos que normalmente se piden</div>
@@ -59,16 +59,46 @@ function Producto({ p, abierto, onAlternar }) {
   )
 }
 
-export default function SnteProductos() {
-  const [abierto, setAbierto] = useState('vida')
+// Aviso obligatorio antes de abrir el cotizador.
+function AvisoCotizar({ aseguradora, onCerrar }) {
+  const continuar = () => {
+    window.open(aseguradora.url, '_blank', 'noopener,noreferrer')
+    onCerrar()
+  }
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="snte-aviso-titulo" onClick={onCerrar}
+      style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(10,20,40,.55)', display: 'grid', placeItems: 'center', padding: 20 }}>
+      <div className="snte-card snte-fade" onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: 420, width: '100%', background: '#fff', padding: 22, borderRadius: 18, boxShadow: '0 20px 50px rgba(0,0,0,.3)', textAlign: 'center' }}>
+        <span style={{ width: 52, height: 52, borderRadius: 16, background: '#FFF4D6', color: '#B7791F', display: 'inline-grid', placeItems: 'center' }}>
+          <AlertTriangle size={26} />
+        </span>
+        <h2 id="snte-aviso-titulo" style={{ fontSize: 18, margin: '12px 0 8px' }}>Antes de cotizar</h2>
+        <p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}>
+          No olvides recabar toda la documentación incluyendo la <b>CARTA DE CONSENTIMIENTO SEP</b> la cual debe estar
+          firmada en <b>tinta azul</b> y adjunta con la <b>fotografía del docente</b>.
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
+          <button type="button" className="snte-btn sec" style={{ flex: 1 }} onClick={onCerrar}>Cancelar</button>
+          <button type="button" className="snte-btn" style={{ flex: 1 }} onClick={continuar} autoFocus>Entendido, cotizar</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function SnteProductos({ inicial = 'vida' }) {
+  const [abierto, setAbierto] = useState(inicial)
+  const [aviso, setAviso] = useState(null)
   return (
     <div>
       <span className="snte-etiqueta">Guía rápida</span>
       <h1 className="snte-h1">Mis 3 productos</h1>
       <p className="snte-sub">Todo lo necesario para cotizar y cerrar, sin ruido.</p>
       {PRODUCTOS.map((p) => (
-        <Producto key={p.id} p={p} abierto={abierto === p.id} onAlternar={() => setAbierto((a) => (a === p.id ? '' : p.id))} />
+        <Producto key={p.id} p={p} abierto={abierto === p.id} onAlternar={() => setAbierto((a) => (a === p.id ? '' : p.id))} onCotizar={setAviso} />
       ))}
+      {aviso && <AvisoCotizar aseguradora={aviso} onCerrar={() => setAviso(null)} />}
     </div>
   )
 }
