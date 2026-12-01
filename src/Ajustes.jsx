@@ -183,7 +183,6 @@ export default function Ajustes({ profile, onSaveProfile, onClose, notifEstado, 
               <button className="aj-btn" type="submit" disabled={!pass1}>Cambiar contraseña</button>
             </form>
             {cuentaMsg.t && <p className={"aj-msg" + (cuentaMsg.ok ? "" : " aj-err")}>{cuentaMsg.t}</p>}
-            <button type="button" className="aj-btn aj-sec-btn" style={{ marginTop: 14 }} onClick={cerrarSesion}><LogOut size={14} /> Cerrar sesión</button>
           </Seccion>
 
           <p className="aj-foot"><CalendarDays size={12} /> Las preferencias de apariencia se guardan en este dispositivo.</p>
