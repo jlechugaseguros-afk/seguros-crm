@@ -2,7 +2,7 @@ import { gcalDisponible, gcalActivo, gcalConectar, gcalDesactivar, gcalCrear, gc
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { MessageCircle, Plus, Phone, Trash2, X, Check, Bell, ChevronDown, Menu, Download, Upload, LogOut, FileText, Camera, Heart, Users, LayoutDashboard, UserPlus, Calculator, LayoutGrid, CalendarDays, GraduationCap, Award, CreditCard, CalendarClock, Pencil, Search, Stethoscope, ShieldAlert, FolderOpen, RefreshCw } from "lucide-react";
 import * as XLSX from "xlsx";
-import { supabase } from "./supabaseClient.js";
+import { supabase, cerrarSesion } from "./supabaseClient.js";
 import { JL_LOGO } from "./brandAssets.js";
 import Comparativo from "./Comparativo.jsx";
 import CalculadoraFactura from "./CalculadoraFactura.jsx";
@@ -4516,10 +4516,11 @@ function migrateClient(c) {
             <Upload size={15} /> Importar cartera
           </button>
           <button
-            onClick={() => { supabase.auth.signOut(); setMenuOpen(false); }}
+            onClick={() => { setMenuOpen(false); cerrarSesion(); }}
+            className="side-salir"
             style={{
               display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-              background: "none", color: "#E7A08F",
+              color: "#E7A08F",
               border: "1px solid rgba(231,160,143,.35)", borderRadius: 10, padding: "11px 14px", fontSize: 13, fontWeight: 600,
               marginTop: 8,
             }}

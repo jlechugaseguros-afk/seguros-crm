@@ -4,6 +4,18 @@ import { X } from "lucide-react";
 import { animarResorte, prefiereMovimientoReducido, proyectar, resistencia, velocidadDe } from "./movimiento.js";
 import "./Hoja.css";
 
+// Bloqueo del desplazamiento de la página mientras haya hojas abiertas. Se lleva la cuenta
+// para que, si se abren o cierran varias, la página nunca se quede sin poder desplazarse.
+let hojasAbiertas = 0;
+function bloquearScroll() {
+  hojasAbiertas += 1;
+  document.body.style.overflow = "hidden";
+}
+function liberarScroll() {
+  hojasAbiertas = Math.max(0, hojasAbiertas - 1);
+  if (hojasAbiertas === 0) document.body.style.overflow = "";
+}
+
 // Hoja inferior: sube desde abajo, se puede arrastrar para cerrar (con inercia) y
 // se cierra por la misma ruta por la que entró. Siempre es interrumpible.
 export default function Hoja({ titulo, subtitulo, onCerrar, children }) {
@@ -60,12 +72,11 @@ export default function Hoja({ titulo, subtitulo, onCerrar, children }) {
   }, [aplicar, reposar]);
 
   useEffect(() => {
-    const previo = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    bloquearScroll();
     function alTeclear(e) { if (e.key === "Escape") cerrar(); }
     window.addEventListener("keydown", alTeclear);
     return () => {
-      document.body.style.overflow = previo;
+      liberarScroll();
       window.removeEventListener("keydown", alTeclear);
     };
   }, [cerrar]);

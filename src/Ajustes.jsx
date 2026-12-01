@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { X, User, Palette, Bell, ShieldCheck, CalendarDays, LogOut, RotateCcw, Database, Smartphone } from "lucide-react";
 import Respaldo from "./Respaldo.jsx";
 import FondoPantalla from "./FondoPantalla.jsx";
-import { supabase } from "./supabaseClient.js";
+import { supabase, cerrarSesion } from "./supabaseClient.js";
 import { gcalDisponible, gcalActivo, gcalConectar, gcalDesactivar } from "./googleCalendar.js";
 import { TEMAS, AJUSTES_BASE, leerAjustes, guardarAjustes, aplicarAjustes } from "./ajustesAparencia.js";
 import "./Ajustes.css";
@@ -96,7 +96,10 @@ export default function Ajustes({ profile, onSaveProfile, onClose, notifEstado, 
       <div className="aj-sheet" role="dialog" aria-modal="true" aria-label="Ajustes">
         <header className="aj-head">
           <h2 className="serif">Ajustes</h2>
-          <button className="aj-x" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button type="button" className="aj-salir" onClick={cerrarSesion}><LogOut size={15} /> Cerrar sesión</button>
+            <button className="aj-x" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
+          </div>
         </header>
 
         <div className="aj-body">
@@ -180,7 +183,7 @@ export default function Ajustes({ profile, onSaveProfile, onClose, notifEstado, 
               <button className="aj-btn" type="submit" disabled={!pass1}>Cambiar contraseña</button>
             </form>
             {cuentaMsg.t && <p className={"aj-msg" + (cuentaMsg.ok ? "" : " aj-err")}>{cuentaMsg.t}</p>}
-            <button type="button" className="aj-btn aj-sec-btn" style={{ marginTop: 14 }} onClick={() => supabase.auth.signOut()}><LogOut size={14} /> Cerrar sesión</button>
+            <button type="button" className="aj-btn aj-sec-btn" style={{ marginTop: 14 }} onClick={cerrarSesion}><LogOut size={14} /> Cerrar sesión</button>
           </Seccion>
 
           <p className="aj-foot"><CalendarDays size={12} /> Las preferencias de apariencia se guardan en este dispositivo.</p>
