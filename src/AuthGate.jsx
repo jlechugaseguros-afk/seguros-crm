@@ -13,6 +13,8 @@ export default function AuthGate({ children }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  // Liga para compartir (/demo): solo permite entrar a la demo, sin correo, contraseña ni Google
+  const soloDemo = window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/demo'
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -195,18 +197,19 @@ export default function AuthGate({ children }) {
           <div style={{ padding: '44px 46px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: 360, margin: '0 auto' }}>
               <h1 className="serif" style={{ fontSize: 26, fontWeight: 500, marginBottom: 6, color: 'var(--ink)' }}>
-                {mode === 'signin' && 'Bienvenido de vuelta'}
+                {mode === 'signin' && (soloDemo ? 'Conoce J L CRM' : 'Bienvenido de vuelta')}
                 {mode === 'signup' && 'Crear cuenta'}
                 {mode === 'reset' && 'Recuperar contraseña'}
               </h1>
               <p style={{ fontSize: 13, color: 'var(--stone)', marginBottom: 24 }}>
-                {mode === 'signin' && 'Inicia sesión para continuar'}
+                {mode === 'signin' && (soloDemo ? 'Explora la demo con datos de ejemplo. No necesitas cuenta.' : 'Inicia sesión para continuar')}
                 {mode === 'signup' && 'Regístrate para empezar'}
                 {mode === 'reset' && 'Te enviaremos un enlace a tu correo'}
               </p>
               {error && <p style={{ color: '#B23A2E', fontSize: 13, marginBottom: 12 }}>{error}</p>}
               {notice && <p style={{ color: 'var(--emerald)', fontSize: 13, marginBottom: 12 }}>{notice}</p>}
 
+              {!soloDemo && (<>
               <button
                 type="button"
                 onClick={handleGoogle}
@@ -263,6 +266,7 @@ export default function AuthGate({ children }) {
                   ¿Olvidaste tu contraseña?
                 </button>
               )}
+              </>)}
 
               {mode === 'signin' && (
                 <button
@@ -279,7 +283,7 @@ export default function AuthGate({ children }) {
                 </button>
               )}
 
-              {mode === 'signin' ? (
+              {soloDemo ? null : mode === 'signin' ? (
                 <p style={{ textAlign: 'center', fontSize: 13, color: '#5B5646' }}>
                   ¿No tienes cuenta? Solicítala a tu administrador.
                 </p>
