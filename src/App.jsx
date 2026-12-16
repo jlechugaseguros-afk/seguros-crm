@@ -17,6 +17,7 @@ import ImportarCartera from "./ImportarCartera.jsx";
 import { InsurerMark, insurerKey } from "./insurerLogos.jsx";
 import SiniestrosCRM from "./SiniestrosCRM.jsx";
 import MaterialApoyo, { useMaterialCompartido } from "./MaterialCompartido.jsx";
+import NuevaCompaniaModal, { unirLista, useCatalogoCondiciones } from "./NuevaCompania.jsx";
 import SnteEspacio from "./snte/SnteEspacio.jsx";
 import ClaveAsesorGate from "./ClaveAsesorGate.jsx";
 import MiActividad, { MetaMiniCard, useActividad, ORIGENES_PROSPECTO } from "./MiActividad.jsx";
@@ -1512,6 +1513,13 @@ function CondicionesGenerales({ docs, urls, userId, error, onClearError, onUploa
   const [aseguradora, setAseguradora] = useState(ASEGURADORAS[0]);
   const [pendingFile, setPendingFile] = useState(null);
   const [gruposAbiertos, setGruposAbiertos] = useState({});
+  const [nuevaAbierta, setNuevaAbierta] = useState(false);
+  const { entradas, guardar } = useCatalogoCondiciones();
+
+  // Listas = base + compañías y ramos agregados a mano (o ya usados en algún documento).
+  const extras = [...entradas, ...docs];
+  const aseguradoras = unirLista(ASEGURADORAS.filter((a) => a !== "Otra"), extras.map((x) => x.aseguradora).filter(Boolean), "Otra");
+  const ramos = unirLista(RAMOS.filter((r) => r !== "Otro"), extras.map((x) => x.ramo).filter(Boolean), "Otro");
 
   const filtered = docs.filter((d) => {
     const q = query.trim().toLowerCase();
@@ -1559,13 +1567,13 @@ function CondicionesGenerales({ docs, urls, userId, error, onClearError, onUploa
           <div style={{ flex: 1 }}>
             <label style={{ display: "block", fontSize: 12, color: "var(--muted)", marginBottom: 4, fontWeight: 500 }}>Ramo</label>
             <select value={ramo} onChange={(e) => setRamo(e.target.value)} style={inputStyle}>
-              {RAMOS.map((r) => <option key={r} value={r}>{r}</option>)}
+              {ramos.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div style={{ flex: 1 }}>
             <label style={{ display: "block", fontSize: 12, color: "var(--muted)", marginBottom: 4, fontWeight: 500 }}>Compañía</label>
-            <select value={aseguradora} onChange={(e) => setAseguradora(e.target.value)} style={inputStyle}>
-              {ASEGURADORAS.map((a) => <option key={a} value={a}>{a}</option>)}
+            <select value={aseguradora} onChange={(e) => (e.target.value === "Otra" ? setNuevaAbierta(true) : setAseguradora(e.target.value))} style={inputStyle}>
+              {aseguradoras.map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </div>
         </div>
@@ -1594,6 +1602,22 @@ function CondicionesGenerales({ docs, urls, userId, error, onClearError, onUploa
           </button>
         </div>
       </div>
+
+      {nuevaAbierta && (
+        <NuevaCompaniaModal
+          aseguradoras={aseguradoras}
+          ramos={ramos}
+          ramoInicial={ramo}
+          estiloCampo={inputStyle}
+          onCerrar={() => setNuevaAbierta(false)}
+          onGuardar={async (nuevo) => {
+            await guardar(nuevo);
+            setAseguradora(nuevo.aseguradora);
+            setRamo(nuevo.ramo);
+            setNuevaAbierta(false);
+          }}
+        />
+      )}
 
       <input
         value={query}
