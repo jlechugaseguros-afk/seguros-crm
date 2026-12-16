@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import { INSURER_LOGOS } from "./insurerLogoAssets.js";
 
 // Devuelve la clave del logo según el nombre de la aseguradora ("GNP Seguros" -> "gnp"), o "" si no hay logo.
@@ -29,13 +29,28 @@ export function insurerKey(name) {
   return "";
 }
 
+export const claveNombre = (name) =>
+  String(name || "").trim().replace(/\s+/g, " ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+// Logos subidos desde el CRM (los fijos del código tienen prioridad).
+let propios = {};
+const oyentes = new Set();
+const suscribir = (f) => { oyentes.add(f); return () => oyentes.delete(f); };
+export function registrarLogos(filas) {
+  const nuevos = { ...propios };
+  filas.forEach((x) => { nuevos[x.clave] = { src: x.src, w: x.w, h: x.h }; });
+  propios = nuevos;
+  oyentes.forEach((f) => f());
+}
+
 export function insurerLogo(name) {
-  return INSURER_LOGOS[insurerKey(name)] || null;
+  return INSURER_LOGOS[insurerKey(name)] || propios[claveNombre(name)] || null;
 }
 
 // Logo de la aseguradora. La caja se adapta a la forma del logo (los altos, como Qualitas, salen más grandes);
 // si no hay logo, muestra la letra de siempre.
 export function InsurerMark({ name, w = 56, h = 34, radius = 8, color = "var(--stone)", fontSize = 14, fallback }) {
+  useSyncExternalStore(suscribir, () => propios);
   const logo = insurerLogo(name);
   if (!logo) {
     return (

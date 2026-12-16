@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Home, FileText, ShieldAlert, MessageCircle, LayoutGrid, Download, LogOut, X, Share, MoreVertical, Smartphone, CalendarClock, ChevronRight, Phone, Car, HeartPulse, Heart, PawPrint, PiggyBank, Shield, FolderOpen, MoreHorizontal, Camera, ScanFace, ClipboardCheck, ArrowRight } from "lucide-react";
 import { bioDisponible, bioActivaPara, bioRechazada, bioRechazar, bioActivar, bioVerificar, bioDesactivar } from "./biometria.js";
-import { InsurerMark, insurerKey } from "./insurerLogos.jsx";
+import { InsurerMark, insurerKey, registrarLogos } from "./insurerLogos.jsx";
 import { supabasePortal as supabase } from "./supabasePortal.js";
 import { JL_LOGO } from "./brandAssets.js";
 import { AvisoModal } from "./AvisoPrivacidad.jsx";
@@ -910,6 +910,10 @@ export default function Portal() {
   // ya no reinician la app.
   const uid = session?.user?.id || "";
   useEffect(() => { bioDisponible().then(setBioOk); }, []);
+  // Logos de compañías agregadas desde el CRM
+  useEffect(() => {
+    if (uid) supabase.from("logos_aseguradoras").select("clave, src, w, h").then(({ data: d }) => registrarLogos(d || []));
+  }, [uid]);
   useEffect(() => { setBioOn(uid ? bioActivaPara(uid) : false); }, [uid]);
   // Si la app estuvo oculta más de 2 minutos, vuelve a pedir Face ID / huella
   useEffect(() => {

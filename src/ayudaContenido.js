@@ -313,7 +313,7 @@ export const AYUDA_TEMAS = [
     pasos: [
       "Condiciones generales y Material de apoyo son compartidos: todos los agentes agregan, ven y descargan.",
       "En Material de apoyo hay dos rubros: Formatos y Publicidad.",
-      "Si la compañía no aparece, en Condiciones generales elige Otra, escribe su nombre y ramo y toca Guardar.",
+      "Si la compañía no aparece, en Condiciones generales elige Otra, escribe su nombre y ramo, carga su logo si lo tienes y toca Guardar.",
     ],
   },
   {

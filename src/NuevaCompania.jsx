@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { supabase } from "./supabaseClient.js";
-import { esCuentaDemo } from "./demo.js";
+import { InsurerMark, insurerKey, insurerLogo } from "./insurerLogos.jsx";
+import { prepararLogo } from "./catalogo.js";
 
 // Compañías y ramos agregados a mano en Condiciones generales.
-// Se guardan en la tabla catalogo_condiciones y los ven todos los agentes.
+// Ventana para capturar nombre, ramo y (opcional) logo. El guardado vive en catalogo.js.
 
 const limpiar = (s) => String(s || "").trim().replace(/\s+/g, " ");
 const clave = (s) => limpiar(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -25,32 +25,6 @@ export function unirLista(base, extras, comodin) {
 // Si ya existe (aunque cambien mayúsculas o acentos) devuelve el nombre como está en la lista.
 const existente = (lista, valor) => lista.find((x) => clave(x) === clave(valor)) || limpiar(valor);
 
-export function useCatalogoCondiciones() {
-  const [entradas, setEntradas] = useState([]);
-
-  useEffect(() => {
-    let vivo = true;
-    supabase.from("catalogo_condiciones").select("aseguradora, ramo").then(({ data, error }) => {
-      if (error) console.error("No se pudo cargar el catálogo de compañías:", error);
-      else if (vivo) setEntradas((xs) => [...(data || []), ...xs]);
-    });
-    return () => { vivo = false; };
-  }, []);
-
-  const guardar = useCallback(async ({ aseguradora, ramo }) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error("Sin sesión activa.");
-    // En la demo solo se muestra en pantalla, no se guarda.
-    if (!esCuentaDemo(user)) {
-      const { error } = await supabase.from("catalogo_condiciones").insert({ aseguradora, ramo, creado_por: user.id });
-      if (error && error.code !== "23505") throw error; // 23505: ya estaba registrado
-    }
-    setEntradas((xs) => [...xs, { aseguradora, ramo }]);
-  }, []);
-
-  return { entradas, guardar };
-}
-
 export default function NuevaCompaniaModal({ aseguradoras, ramos, ramoInicial, estiloCampo, onGuardar, onCerrar }) {
   const opcionesRamo = ramos.filter((r) => r !== "Otro");
   const [nombre, setNombre] = useState("");
@@ -58,6 +32,23 @@ export default function NuevaCompaniaModal({ aseguradoras, ramos, ramoInicial, e
   const [ramoNuevo, setRamoNuevo] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [logo, setLogo] = useState(null);
+
+  const escrito = existente(aseguradoras, nombre);
+  const fijo = Boolean(insurerKey(escrito)); // las compañías de fábrica ya traen su logo
+  const actual = escrito ? insurerLogo(escrito) : null;
+
+  async function elegirLogo(e) {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setError("");
+    try {
+      setLogo(await prepararLogo(file));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   const ramoFinal = ramo === "Otro" ? limpiar(ramoNuevo) : ramo;
   const listo = limpiar(nombre) && clave(nombre) !== "otra" && ramoFinal && clave(ramoFinal) !== "otro";
@@ -69,7 +60,7 @@ export default function NuevaCompaniaModal({ aseguradoras, ramos, ramoInicial, e
     setError("");
     try {
       const nuevo = { aseguradora: existente(aseguradoras, nombre), ramo: existente(ramos, ramoFinal) };
-      await onGuardar(nuevo);
+      await onGuardar({ ...nuevo, logo: fijo ? null : logo });
     } catch (err) {
       setError(`No se pudo guardar: ${err.message}`);
       setGuardando(false);
@@ -105,6 +96,23 @@ export default function NuevaCompaniaModal({ aseguradoras, ramos, ramoInicial, e
         {ramo === "Otro" && (
           <input aria-label="Nombre del ramo" placeholder="Nombre del ramo" maxLength={60} value={ramoNuevo} onChange={(e) => setRamoNuevo(e.target.value)} style={{ ...estiloCampo, marginBottom: 12 }} />
         )}
+
+        <span style={etiqueta}>Logo (opcional)</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+          {logo && !fijo ? (
+            <img src={logo.src} alt="Vista previa del logo" style={{ width: 72, height: 44, objectFit: "contain", border: "1px solid var(--line)", borderRadius: 8, flexShrink: 0 }} />
+          ) : actual ? (
+            <InsurerMark name={escrito} w={72} h={44} radius={8} />
+          ) : null}
+          {fijo ? (
+            <span style={{ fontSize: 12, color: "var(--stone)" }}>Esta compañía ya tiene logo.</span>
+          ) : (
+            <label style={{ flex: 1, border: "1px dashed var(--line)", borderRadius: 10, padding: "10px 12px", fontSize: 13, textAlign: "center", cursor: "pointer" }}>
+              {logo || actual ? "Cambiar imagen…" : "Cargar imagen…"}
+              <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: "none" }} onChange={elegirLogo} />
+            </label>
+          )}
+        </div>
 
         {error && <p style={{ fontSize: 12, color: "#B23A2E", margin: "0 0 10px" }}>{error}</p>}
 

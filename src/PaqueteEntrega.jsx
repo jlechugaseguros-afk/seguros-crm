@@ -3,8 +3,7 @@ import { Check, Download, FileText, Mail, MessageCircle, Pencil, Share2, Trash2,
 import { PDFDocument } from "pdf-lib";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { supabase } from "./supabaseClient.js";
-import { INSURER_LOGOS } from "./insurerLogoAssets.js";
-import { insurerKey } from "./insurerLogos.jsx";
+import { insurerKey, insurerLogo, claveNombre } from "./insurerLogos.jsx";
 import { reducirImagen } from "./TarjetaMC.jsx";
 import { generarCartaPdf, fechaLarga, hoyDdMmAaaa, nombreParaCarta } from "./cartaBienvenida.js";
 import decorUrl from "./carta/decor.jpg";
@@ -277,8 +276,10 @@ export default function PaqueteEntrega({ client, condiciones = [], agente = "", 
     onActualizarPoliza(poliza.id, { cartaBienvenida: { ...guardado, [k]: v } });
   }
 
-  const claveLogo = poliza ? insurerKey(poliza.aseguradora) || "otra" : "otra";
-  const logoPorDefecto = claveLogo === "banorte" ? { src: logoBanorteUrl, fondo: "" } : INSURER_LOGOS[claveLogo] ? { src: INSURER_LOGOS[claveLogo].src, fondo: INSURER_LOGOS[claveLogo].bg || "" } : null;
+  const claveFija = poliza ? insurerKey(poliza.aseguradora) : "";
+  const logoFijo = poliza ? insurerLogo(poliza.aseguradora) : null;
+  const claveLogo = claveFija || (logoFijo ? claveNombre(poliza.aseguradora) : "otra");
+  const logoPorDefecto = claveLogo === "banorte" ? { src: logoBanorteUrl, fondo: "" } : logoFijo ? { src: logoFijo.src, fondo: logoFijo.bg || "" } : null;
   const logoAsegPropio = cfg && cfg.logosAseg && cfg.logosAseg[claveLogo];
   const logoAsegSrc = logoAsegPropio || (logoPorDefecto && logoPorDefecto.src) || "";
   const logoAsegFondo = logoAsegPropio ? "" : (logoPorDefecto && logoPorDefecto.fondo) || "";

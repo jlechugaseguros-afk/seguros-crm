@@ -17,7 +17,8 @@ import ImportarCartera from "./ImportarCartera.jsx";
 import { InsurerMark, insurerKey } from "./insurerLogos.jsx";
 import SiniestrosCRM from "./SiniestrosCRM.jsx";
 import MaterialApoyo, { useMaterialCompartido } from "./MaterialCompartido.jsx";
-import NuevaCompaniaModal, { unirLista, useCatalogoCondiciones } from "./NuevaCompania.jsx";
+import NuevaCompaniaModal, { unirLista } from "./NuevaCompania.jsx";
+import { guardarCompania, useCatalogo } from "./catalogo.js";
 import SnteEspacio from "./snte/SnteEspacio.jsx";
 import ClaveAsesorGate from "./ClaveAsesorGate.jsx";
 import MiActividad, { MetaMiniCard, useActividad, ORIGENES_PROSPECTO } from "./MiActividad.jsx";
@@ -409,8 +410,15 @@ function ClientPersonalFields({ data, onChange }) {
   );
 }
 
+// Lista fija + compañías agregadas con "Otra" en Condiciones generales.
+function useAseguradoras() {
+  const entradas = useCatalogo();
+  return unirLista(ASEGURADORAS.filter((a) => a !== "Otra"), entradas.map((x) => x.aseguradora), "Otra");
+}
+
 function PolicyFields({ data, onChange, file, onFileChange, existingDoc }) {
-  const aseguradoraSel = ASEGURADORAS.includes(data.aseguradora) ? data.aseguradora : "Otra";
+  const aseguradoras = useAseguradoras();
+  const aseguradoraSel = aseguradoras.includes(data.aseguradora) ? data.aseguradora : "Otra";
   const ramoSel = RAMOS.includes(data.ramo) ? data.ramo : "Otro";
   return (
     <div>
@@ -421,7 +429,7 @@ function PolicyFields({ data, onChange, file, onFileChange, existingDoc }) {
             onChange={(e) => onChange("aseguradora", e.target.value === "Otra" ? "" : e.target.value)}
             style={inputStyle}
           >
-            {ASEGURADORAS.map((a) => <option key={a} value={a}>{a}</option>)}
+            {aseguradoras.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
         </Field>
         <Field label="Ramo" style={{ flex: 1 }}>
@@ -1516,7 +1524,7 @@ function CondicionesGenerales({ docs, urls, userId, error, onClearError, onUploa
   const [pendingFile, setPendingFile] = useState(null);
   const [gruposAbiertos, setGruposAbiertos] = useState({});
   const [nuevaAbierta, setNuevaAbierta] = useState(false);
-  const { entradas, guardar } = useCatalogoCondiciones();
+  const entradas = useCatalogo();
 
   // Listas = base + compañías y ramos agregados a mano (o ya usados en algún documento).
   const extras = [...entradas, ...docs];
@@ -1613,7 +1621,7 @@ function CondicionesGenerales({ docs, urls, userId, error, onClearError, onUploa
           estiloCampo={inputStyle}
           onCerrar={() => setNuevaAbierta(false)}
           onGuardar={async (nuevo) => {
-            await guardar(nuevo);
+            await guardarCompania(nuevo);
             setAseguradora(nuevo.aseguradora);
             setRamo(nuevo.ramo);
             setNuevaAbierta(false);
@@ -3042,6 +3050,7 @@ function Dashboard({ clients, prospectos, activities, metas, porcentajes, remind
 }
 
 export default function SegurosCRM() {
+  const listaAseguradoras = useAseguradoras();
   const [clients, setClients] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const perfilSesion = usePerfil();
@@ -5261,7 +5270,7 @@ function migrateClient(c) {
         {showImport && (
           <ImportarCartera
             clients={clients}
-            opciones={{ ASEGURADORAS, RAMOS, MONEDAS, PAGOS: PAGOS_FRACCIONADOS, METODOS: METODOS_PAGO, CLASIFICACIONES: CLASIFICACIONES_POLIZA }}
+            opciones={{ ASEGURADORAS: listaAseguradoras, RAMOS, MONEDAS, PAGOS: PAGOS_FRACCIONADOS, METODOS: METODOS_PAGO, CLASIFICACIONES: CLASIFICACIONES_POLIZA }}
             onApply={(aplicar) => setClients((cs) => aplicar(cs))}
             onClose={() => setShowImport(false)}
           />
@@ -5446,7 +5455,7 @@ function migrateClient(c) {
             <p style={{ fontSize: 12, color: "var(--stone)", margin: "0 0 14px" }}>{convertir.p.nombre} · se conserva todo lo capturado como prospecto.</p>
             <Field label="Aseguradora">
               <select value={convertir.aseguradora} onChange={(e) => setConvertir((c) => ({ ...c, aseguradora: e.target.value }))} style={inputStyle}>
-                {ASEGURADORAS.map((a) => <option key={a} value={a}>{a}</option>)}
+                {listaAseguradoras.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </Field>
             <Field label="Ramo">
