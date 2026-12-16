@@ -96,6 +96,7 @@ const ASEGURADORAS = [
   "Click Seguros",
   "Thona Seguros",
   "Sura",
+  "Inbursa",
   "Otra",
 ];
 
@@ -113,6 +114,7 @@ const ASEGURADORA_COLORS = {
   "Seguros Banorte": "#D52B1E",
   "HDI Seguros": "#C9A227",
   "Afirme": "#1B9A3C",
+  "Inbursa": "#022663",
   "Otra": "var(--stone)",
 };
 function insurerColor(name) {

@@ -25,6 +25,7 @@ export function insurerKey(name) {
   if (/chubb/.test(n)) return "chubb";
   if (/allianz/.test(n)) return "allianz";
   if (/afirme/.test(n)) return "afirme";
+  if (/inbursa/.test(n)) return "inbursa";
   return "";
 }
 
