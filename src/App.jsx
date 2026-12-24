@@ -1,6 +1,6 @@
 import { gcalDisponible, gcalActivo, gcalConectar, gcalDesactivar, gcalCrear, gcalBorrar, gcalLinkManual } from "./googleCalendar.js";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { MessageCircle, Plus, Phone, Trash2, X, Check, Bell, ChevronDown, Menu, Download, Upload, LogOut, FileText, Camera, Heart, Users, LayoutDashboard, UserPlus, Calculator, LayoutGrid, CalendarDays, GraduationCap, Award, CreditCard, CalendarClock, Pencil, Search, Stethoscope, ShieldAlert, FolderOpen, RefreshCw } from "lucide-react";
+import { Send, MessageCircle, Plus, Phone, Trash2, X, Check, Bell, ChevronDown, Menu, Download, Upload, LogOut, FileText, Camera, Heart, Users, LayoutDashboard, UserPlus, Calculator, LayoutGrid, CalendarDays, GraduationCap, Award, CreditCard, CalendarClock, Pencil, Search, Stethoscope, ShieldAlert, FolderOpen, RefreshCw } from "lucide-react";
 import * as XLSX from "xlsx";
 import { supabase, cerrarSesion } from "./supabaseClient.js";
 import { JL_LOGO } from "./brandAssets.js";
@@ -41,6 +41,7 @@ import AyudaFlotante from "./AyudaFlotante.jsx";
 import CarteraAccion from "./CarteraAccion.jsx";
 import SiniestrosCliente, { siniestrosAbiertos } from "./SiniestrosCliente.jsx";
 import PaqueteEntrega from "./PaqueteEntrega.jsx";
+import TarjetaNavidad from "./TarjetaNavidad.jsx";
 import { respaldoAutomaticoSiToca } from "./respaldo.js";
 import { registrarUsoPestana } from "./usoPestanas.js";
 import { pagosDePoliza, fmtMonto, daysUntil, fmtDateFull } from "./pagos.js";
@@ -63,6 +64,7 @@ const NAV_ITEMS = [
   { id: "condiciones", label: "Condiciones generales", icon: FileText },
   { id: "material", label: "Material de apoyo", icon: FolderOpen },
   { id: "admin", label: "Administración", icon: ShieldCheck },
+  { id: "navidad", label: "Tarjeta navideña", icon: Send },
   { id: "tarjeta", label: "Tarjeta digital", icon: CreditCard },
   { id: "factura", label: "Calculadora de factura", icon: FileText },
   { id: "deducible", label: "Deducible y coaseguro", icon: Calculator },
@@ -208,7 +210,7 @@ const NAV_GROUPS = [
   { title: "Trabajo", ids: ["planificador", "recordatorios", "dashboard", "actividad", "clientes", "cartera", "prospectos"] },
   { title: "Herramientas", ids: ["condiciones", "material", "tarjeta", "factura", "deducible", "siniestros", "diagnostico", "multicotizador", "directorios"] },
   { title: "Formación", ids: ["examen", "cedulaA"] },
-  { title: "Administración", ids: ["admin"], soloAdmin: true },
+  { title: "Administración", ids: ["admin", "navidad"], soloAdmin: true },
 ];
 
 // Pestañas que el administrador puede activar o quitar a cada usuario (check list de Administración).
@@ -5257,6 +5259,8 @@ function migrateClient(c) {
         {tab === "diagnostico" && <DiagnosticoPatrimonial clients={clients} prospectos={prospectos} agente={profile?.nombre || ""} correo={profile?.correo || ""} />}
 
         {tab === "material" && <MaterialApoyo nombreAgente={profile?.nombre || ""} />}
+
+        {tab === "navidad" && soyAdmin && <TarjetaNavidad clients={clients} />}
 
         {tab === "admin" && soyAdmin && <Administracion miId={perfilSesion?.user_id} pestanas={PESTANAS_CHECKLIST} />}
 
