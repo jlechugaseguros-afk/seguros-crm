@@ -42,6 +42,7 @@ import CarteraAccion from "./CarteraAccion.jsx";
 import SiniestrosCliente, { siniestrosAbiertos } from "./SiniestrosCliente.jsx";
 import PaqueteEntrega from "./PaqueteEntrega.jsx";
 import TarjetaNavidad from "./TarjetaNavidad.jsx";
+import TarjetaCumple from "./TarjetaCumple.jsx";
 import { respaldoAutomaticoSiToca } from "./respaldo.js";
 import { registrarUsoPestana } from "./usoPestanas.js";
 import { pagosDePoliza, fmtMonto, daysUntil, fmtDateFull } from "./pagos.js";
@@ -4805,6 +4806,9 @@ function migrateClient(c) {
                           >
                             <Phone size={14} /> Enviar por WhatsApp
                           </a>
+                          {r.tone === "cumple" && soyAdmin && (
+                            <TarjetaCumple client={r.client} mensaje={mensajePara(r._i, r)} />
+                          )}
                           {r.proximos && r.proximos.length > 0 && (
                             <div style={{ marginLeft: 16 }}>
                               <button
