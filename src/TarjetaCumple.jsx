@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Cake, Download, Send } from "lucide-react";
-import { fuente, dibujarNombre } from "./nombreEnTarjeta.js";
+import "@fontsource/dancing-script/latin-700.css";
+import { dibujarNombre } from "./nombreEnTarjeta.js";
 
+const letra = (px) => `700 ${px}px "Dancing Script", cursive`;
 const IMAGEN = "/cumple/tarjeta.jpg";
 // Listón blanco de la tarjeta, en pixeles de la imagen original (1122 x 1402).
-const CAJA = { cx: 748, cy: 688, ancho: 500 };
+const CAJA = { cx: 748, cy: 688, ancho: 520 };
+const ESTILO = { letra, max: 96, min: 66, doble: 66 };
 
 const boton = { display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "8px 12px", borderRadius: 6, fontSize: 13, fontWeight: 600, border: "1px solid var(--line)", background: "#FFFFFF", color: "var(--ink)", cursor: "pointer" };
 
@@ -17,7 +20,7 @@ function Vista({ client, mensaje }) {
 
   useEffect(() => {
     const img = new Image();
-    const fontLista = document.fonts?.load(fuente(64)).catch(() => {}) || Promise.resolve();
+    const fontLista = document.fonts?.load(letra(96)).catch(() => {}) || Promise.resolve();
     img.onload = () => fontLista.then(() => setBase(img));
     img.onerror = () => setAviso("No se pudo cargar la tarjeta. Revisa tu conexión.");
     img.src = IMAGEN;
@@ -31,7 +34,7 @@ function Vista({ client, mensaje }) {
     c.height = base.naturalHeight;
     const ctx = c.getContext("2d");
     ctx.drawImage(base, 0, 0);
-    dibujarNombre(ctx, nombre, CAJA);
+    dibujarNombre(ctx, nombre, CAJA, ESTILO);
     setArchivo(null);
     let vigente = true;
     c.toBlob((blob) => {
